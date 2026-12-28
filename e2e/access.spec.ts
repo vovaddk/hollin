@@ -28,21 +28,6 @@ test('an unknown address gets a page of its own', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your body draws the frame');
 });
 
-/** Waits until a smooth scroll has come to rest: how long that takes depends on the machine. */
-async function scrolled(page: Page) {
-  let last = -1;
-  await expect
-    .poll(
-      async () => {
-        const before = last;
-        last = await page.evaluate(() => scrollY);
-        return last === before;
-      },
-      { intervals: [300] },
-    )
-    .toBe(true);
-}
-
 test('works from the keyboard', async ({ page }) => {
   await open(page);
   await page.keyboard.press('Tab');
@@ -55,10 +40,12 @@ test('works from the keyboard', async ({ page }) => {
 
   // Walk through every control of the chapters: none may hide behind the header,
   // the sticky view or the end of the window.
+  // Without the smooth scroll: it can stand still for seconds while a slow machine prepares
+  // the 3D scene, and only the place where it ends matters here.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByRole('radio', { name: 'Road', exact: true }).focus();
   for (let i = 0; i < 8; i++) {
     await page.keyboard.press('Tab');
-    await scrolled(page);
     const hidden = await page.evaluate(() => {
       const element = document.activeElement!;
       if (!element.closest('.chapters')) return `left the chapters: ${element.outerHTML}`;
@@ -69,6 +56,7 @@ test('works from the keyboard', async ({ page }) => {
     });
     expect(hidden).toBeNull();
   }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
 
   const left = page.getByRole('button', { name: 'Turn the bike left' });
   await left.focus();
