@@ -1,0 +1,38 @@
+{
+  "name": "hollin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Landing page of an invented steel frame builder: body measurements become a frame, drawn live in 3D",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "preview": "node scripts/serve.mjs",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.1",
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@react-three/fiber": "^9.8.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "playwright-core": "1.65.2"
+  }
+}
