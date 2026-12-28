@@ -17,10 +17,17 @@ const countDrawing = (page: Page) =>
   });
 const drawn = (page: Page) => page.evaluate(() => (window as unknown as { drawn: { calls: number } }).drawn.calls);
 
-/** Waits until two looks half a second apart see the same number of draw calls. */
+/** A slow machine can go a second without a frame, and then nothing is drawn for the wrong reason. */
+const frames = (page: Page) =>
+  page.evaluate(async () => {
+    for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+  });
+
+/** Waits until two looks, half a second and a few frames apart, see the same number of draw calls. */
 async function settled(page: Page) {
   let last = -1;
   await expect.poll(async () => {
+    await frames(page);
     const now = await drawn(page);
     const same = now === last;
     last = now;
@@ -45,6 +52,7 @@ test('draws only when something changes, and never out of sight', async ({ page 
   await page.evaluate(() => scrollBy(0, 200));
   await page.getByRole('radio', { name: '4, Blue' }).evaluate((input: HTMLInputElement) => input.click());
   await page.waitForTimeout(800);
+  await frames(page);
   expect(await drawn(page)).toBe(away);
 
   await page.evaluate(() => scrollTo(0, 0));
